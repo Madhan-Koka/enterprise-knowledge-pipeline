@@ -83,7 +83,9 @@ python -m knowledge_pipeline.cli query "What is the SEV-1 escalation SLA?" --mod
 # 4. View pipeline analytics
 python -m knowledge_pipeline.cli stats
 
-# 5. Start the REST API (Swagger UI at http://localhost:8000/docs)
+# 5. Start the Web UI + REST API
+#    Web UI:     http://localhost:8000/
+#    Swagger UI: http://localhost:8000/docs
 uvicorn knowledge_pipeline.api:app --reload
 ```
 

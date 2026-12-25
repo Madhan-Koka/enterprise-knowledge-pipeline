@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocSearch</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Minimal Top Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">DocSearch</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Main views">
+        <button class="tab active" data-tab="search" role="tab" aria-selected="true">Search</button>
+        <button class="tab" data-tab="upload" role="tab" aria-selected="false">Upload</button>
+        <button class="tab" data-tab="files" role="tab" aria-selected="false">Files</button>
+      </nav>
+
+      <div class="header-right">
+        <span class="status-pill" id="statusPill" title="Server status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Online</span>
+        </span>
+        <button class="icon-btn" id="themeToggle" title="Switch light / dark theme" aria-label="Switch theme">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: SEARCH -->
+    <section class="panel active" id="panel-search">
+      <div class="hero">
+        <h1>Ask your documents</h1>
+        <p class="lead">Search across your uploaded files and get answers with sources.</p>
+      </div>
+
+      <form class="search-form" id="queryForm">
+        <input
+          type="text"
+          id="queryInput"
+          class="search-input"
+          placeholder="Ask a question..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary" id="queryBtn">Search</button>
+      </form>
+
+      <div class="search-meta-row">
+        <div class="examples">
+          <button type="button" class="example-chip" data-q="What is the SEV-1 escalation SLA and contact?">SEV-1 escalation SLA</button>
+          <button type="button" class="example-chip" data-q="How long are query_history records retained?">Retention policy</button>
+          <button type="button" class="example-chip" data-q="What TLS version and rate limits are required for APIs?">API security</button>
+        </div>
+
+        <button type="button" class="link-subtle" id="toggleOptionsBtn">Options ▾</button>
+      </div>
+
+      <div class="options-bar hidden" id="optionsBar">
+        <label>
+          Search type
+          <select id="modeSelect">
+            <option value="hybrid" selected>Best match (Hybrid)</option>
+            <option value="vector">Meaning (Vector)</option>
+            <option value="keyword">Exact words (Keyword)</option>
+          </select>
+        </label>
+        <label>
+          Results
+          <select id="topKSelect">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label>
+          File type
+          <select id="extFilter">
+            <option value="">Any</option>
+            <option value=".md">Markdown (.md)</option>
+            <option value=".pdf">PDF (.pdf)</option>
+            <option value=".txt">Text (.txt)</option>
+            <option value=".docx">Word (.docx)</option>
+            <option value=".html">HTML (.html)</option>
+            <option value=".json">JSON (.json)</option>
+            <option value=".csv">CSV (.csv)</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Results -->
+      <div id="resultsSection" class="results hidden">
+        <div class="answer-box">
+          <div class="answer-head">
+            <span>Answer</span>
+            <span class="subtle" id="latencyLabel"></span>
+          </div>
+          <div class="answer-text" id="answerText"></div>
+        </div>
+
+        <h2 class="section-label">Sources</h2>
+        <div class="sources-list" id="sourcesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UPLOAD -->
+    <section class="panel" id="panel-upload">
+      <div class="hero compact">
+        <h1>Add a document</h1>
+        <p class="lead">Upload a file and it will be cleaned and searchable right away.</p>
+      </div>
+
+      <form id="uploadForm" class="card upload-card">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".txt,.md,.markdown,.html,.htm,.json,.csv,.pdf,.docx" hidden />
+          <div class="drop-icon">📄</div>
+          <div class="drop-title" id="dropTitle">Click to choose a file or drag it here</div>
+          <div class="drop-sub">PDF, Word, Markdown, TXT, HTML, JSON, or CSV</div>
+        </div>
+
+        <div class="upload-actions">
+          <label class="checkbox-label">
+            <input type="checkbox" id="redactToggle" checked />
+            Hide emails, phone numbers &amp; SSNs
+          </label>
+          <button type="submit" class="btn-primary" id="uploadBtn" disabled>Upload &amp; Index</button>
+        </div>
+
+        <div id="uploadMessage" class="message hidden"></div>
+      </form>
+
+      <details class="advanced-box">
+        <summary>Import a whole folder instead</summary>
+        <form id="folderForm" class="folder-form">
+          <input type="text" id="folderPath" class="text-input" value="data/sample_docs" placeholder="Folder path (e.g. data/sample_docs)" required />
+          <button type="submit" class="btn-secondary" id="folderBtn">Import Folder</button>
+        </form>
+        <div id="folderMessage" class="message hidden"></div>
+      </details>
+    </section>
+
+    <!-- TAB 3: FILES -->
+    <section class="panel" id="panel-files">
+      <div class="files-header">
+        <div>
+          <h1>Your files</h1>
+          <p class="lead" id="filesSummary">Loading...</p>
+        </div>
+        <button type="button" class="btn-secondary" id="refreshFilesBtn">Refresh</button>
+      </div>
+
+      <div class="card files-card">
+        <div id="filesList" class="files-list"></div>
+      </div>
+
+      <div class="simple-footer">
+        <a href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple Document Reader Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+  <div class="modal hidden" id="docModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Document</h2>
+        <div class="subtle" id="modalSub"></div>
+      </div>
+      <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

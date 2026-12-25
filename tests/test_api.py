@@ -27,6 +27,18 @@ class TestRestAPI(unittest.TestCase):
     def tearDown(self) -> None:
         self.repo.close()
 
+    def test_web_ui_served(self) -> None:
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/html", resp.headers["content-type"])
+        self.assertIn("DocSearch", resp.text)
+
+        css = self.client.get("/static/styles.css")
+        self.assertEqual(css.status_code, 200)
+
+        js = self.client.get("/static/app.js")
+        self.assertEqual(js.status_code, 200)
+
     def test_health_and_source_lifecycle(self) -> None:
         health = self.client.get("/health")
         self.assertEqual(health.status_code, 200)

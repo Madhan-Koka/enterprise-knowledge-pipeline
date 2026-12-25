@@ -9,6 +9,8 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from knowledge_pipeline import __version__
 from knowledge_pipeline.config import Settings
@@ -97,6 +99,14 @@ def create_app(
     app.state.embedder = emb
     app.state.pipeline = pipeline
     app.state.retriever = retriever
+
+    static_dir = Path(__file__).resolve().parent / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+
+        @app.get("/", include_in_schema=False)
+        def web_ui() -> FileResponse:
+            return FileResponse(static_dir / "index.html")
 
     # ------------------------------------------------------------------
     # Health
