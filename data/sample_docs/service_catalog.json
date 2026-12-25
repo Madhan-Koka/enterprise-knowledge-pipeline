@@ -1,0 +1,26 @@
+[
+  {
+    "service_name": "knowledge-ingestion-etl",
+    "tier": "tier-1",
+    "owner_team": "Data Platform",
+    "primary_store": "PostgreSQL 16 + pgvector",
+    "sla_availability": "99.9%",
+    "description": "Batch and API-driven ETL pipeline extracting multi-format enterprise documents, normalizing text, redacting PII, chunking with overlap, and indexing 384-dimensional embeddings."
+  },
+  {
+    "service_name": "hybrid-retrieval-api",
+    "tier": "tier-1",
+    "owner_team": "Search & AI Engineering",
+    "primary_store": "PostgreSQL HNSW + GIN tsvector",
+    "sla_availability": "99.95%",
+    "description": "FastAPI REST service providing hybrid semantic vector and full-text keyword search fused via Reciprocal Rank Fusion (RRF), returning source-grounded excerpts and audit logs."
+  },
+  {
+    "service_name": "governance-audit-service",
+    "tier": "tier-2",
+    "owner_team": "Security & Compliance",
+    "primary_store": "PostgreSQL",
+    "sla_availability": "99.5%",
+    "description": "Monitors ingestion run health, deduplication savings, GDPR deletion propagation, and query latency percentiles across all active enterprise sources."
+  }
+]

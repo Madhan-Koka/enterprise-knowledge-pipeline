@@ -1,0 +1,13 @@
+Enterprise Customer Onboarding Guide
+
+Phase 1: Environment Provisioning
+After contract signature, the Platform Operations team provisions a dedicated tenant namespace and PostgreSQL database schema within 2 business days. Customers receive API credentials through the encrypted secrets vault; credentials are never sent via plain email.
+
+Phase 2: Source Integration & Initial Backfill
+Connect upstream document repositories (local file shares, S3 buckets, or REST upload endpoints) to the ingestion pipeline. Run an initial full backfill with dry-run validation enabled to verify MIME type detection, text extraction quality, and chunk size tuning. Recommended defaults are 180 words per chunk with 35 words of overlap.
+
+Phase 3: Retrieval Tuning & Acceptance Testing
+Execute a golden evaluation set of at least 25 domain queries across vector, keyword, and hybrid Reciprocal Rank Fusion (RRF) modes. Confirm p95 query latency remains under 250 ms and top-5 recall meets or exceeds 85% before promoting the tenant to production.
+
+Phase 4: Support Handoff
+For onboarding questions, customers contact onboarding@example.com or open a ticket in the enterprise portal. Weekly sync calls continue for the first 30 days after go-live.

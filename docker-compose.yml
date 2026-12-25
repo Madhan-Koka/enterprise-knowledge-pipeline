@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ekp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: knowledge_pipeline
+      POSTGRES_USER: ekp_user
+      POSTGRES_PASSWORD: ekp_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/001_init_schema.sql:/docker-entrypoint-initdb.d/001_init_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ekp_user -d knowledge_pipeline"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: ekp-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://ekp_user:ekp_password@postgres:5432/knowledge_pipeline
+      EMBEDDING_PROVIDER: local
+      EMBEDDING_DIM: "384"
+      CHUNK_SIZE_WORDS: "180"
+      CHUNK_OVERLAP_WORDS: "35"
+      REDACT_PII: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/sample_docs:/app/data/sample_docs:ro
+
+volumes:
+  pgdata:

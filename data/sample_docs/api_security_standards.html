@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>API Security & Authentication Standards</title>
+  <style>body { font-family: sans-serif; }</style>
+  <script>console.log("ignored script content");</script>
+</head>
+<body>
+  <nav><a href="/home">Home</a> | <a href="/docs">Docs</a></nav>
+  <main>
+    <h1>API Security & Authentication Standards</h1>
+    <section>
+      <h2>Transport Security</h2>
+      <p>All REST API endpoints must enforce TLS 1.3 in production and redirect plain HTTP traffic to HTTPS. Mutual TLS (mTLS) is required for service-to-service ETL ingestion traffic crossing VPC boundaries.</p>
+    </section>
+    <section>
+      <h2>Input Validation & Injection Prevention</h2>
+      <p>Every endpoint must validate request payloads using strict Pydantic schemas with explicit length and range bounds. Database queries must use parameterized SQL bindings exclusively; string interpolation of user input into SQL statements is strictly forbidden.</p>
+    </section>
+    <section>
+      <h2>Rate Limiting & Upload Controls</h2>
+      <p>File upload endpoints enforce a maximum payload size of 25 MB, verify file extensions against an allowlist, and sanitize filenames to prevent path traversal attacks. Public query endpoints are rate-limited to 120 requests per minute per API key.</p>
+    </section>
+  </main>
+  <footer>Copyright 2026 Enterprise Platform Engineering</footer>
+</body>
+</html>

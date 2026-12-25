@@ -1,0 +1,7 @@
+service,metric,target_value,current_value,unit,window
+knowledge-ingestion-etl,batch_success_rate,99.5,99.8,percent,30d
+knowledge-ingestion-etl,deduplication_hit_rate,20.0,31.4,percent,30d
+hybrid-retrieval-api,query_latency_p50,60,34,ms,7d
+hybrid-retrieval-api,query_latency_p95,250,118,ms,7d
+hybrid-retrieval-api,top5_recall,85.0,91.2,percent,7d
+governance-audit-service,gdpr_deletion_sla,30,12,days,90d
